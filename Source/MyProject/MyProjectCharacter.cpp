@@ -251,6 +251,7 @@ void AMyProjectCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	DOREPLIFETIME(AMyProjectCharacter, ForwardInputValue);
 	DOREPLIFETIME(AMyProjectCharacter, RightInputValue);
 	DOREPLIFETIME(AMyProjectCharacter, TurnInputRate);
+	DOREPLIFETIME(AMyProjectCharacter, bIsStunned);
 }
 
 void AMyProjectCharacter::SetAttackStarted(const FInputActionValue& Value)
@@ -261,4 +262,30 @@ void AMyProjectCharacter::SetAttackStarted(const FInputActionValue& Value)
 void AMyProjectCharacter::SetAttackCompleted(const FInputActionValue& Value)
 {
 	bAttacking = false;
+}
+
+void AMyProjectCharacter::Server_ApplyStun_Implementation()
+{
+	bIsStunned = true;
+	
+	OnRep_IsStunned();
+	
+	FTimerHandle StunRecoveryTimerHandle;
+	GetWorld()->GetTimerManager().SetTimer(StunRecoveryTimerHandle, [this]()
+	{
+		bIsStunned = false;
+		OnRep_IsStunned();
+	}, 3.0f, false);
+}
+
+void AMyProjectCharacter::OnRep_IsStunned()
+{
+	if (bIsStunned)
+	{
+		GetCharacterMovement()->DisableMovement();
+	}
+	else
+	{
+		GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+	}
 }

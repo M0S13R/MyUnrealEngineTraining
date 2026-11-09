@@ -135,7 +135,7 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly)
 	float TurnInputRate;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadWrite)
 	bool bIsStunned = false;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
@@ -146,6 +146,12 @@ public:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
 	float CurrentDamage = 0;
+	
+	UFUNCTION()
+	void OnRep_IsStunned();
+	
+	UFUNCTION(Server, Reliable, BlueprintCallable)
+	void Server_ApplyStun();
 	
 };
 
